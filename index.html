@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Website Desa Pantai Bakti</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1b2333;--line:#ddd5c7;--navy:#14264a;--or:#a34708;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11151f;--card:#1b2130;--ink:#eef0f5;--line:#353d50}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11151f;--card:#1b2130;--ink:#eef0f5;--line:#353d50}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.id{display:flex;gap:10px;align-items:center}
+#logo{height:52px;width:auto}
+.header-btn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jalan{overflow:hidden;white-space:nowrap;background:var(--or);color:#fff;padding:8px 0;font-size:14px}
+.jalan span{display:inline-block;padding-left:100%;animation:jalan 28s linear infinite}
+@keyframes jalan{to{transform:translateX(-100%)}}
+nav{display:none;flex-direction:column;gap:6px;width:100%;margin-top:8px;max-height:65vh;overflow-y:auto}
+nav.buka{display:flex}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;display:flex;align-items:center;gap:12px;background:#ffffff18;font-size:15px}
+nav a.on{background:var(--or)}
+@media screen and (min-width:860px){
+  body{padding-left:240px}
+  header{flex-direction:column;align-items:flex-start}
+  #logo{height:64px}
+  header nav{display:flex;position:fixed;left:0;top:0;bottom:0;width:240px;margin:0;padding:14px 12px;background:var(--navy);max-height:none;z-index:60}
+  header [data-a=menu]{display:none}
+}
+main{max-width:1000px;margin:auto;padding:16px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;overflow-x:auto}
+.g .c{margin:0}
+.n{font-size:26px;font-weight:700}
+.foto{height:150px;width:100%;object-fit:cover;border-radius:8px;background:#8883;display:flex;align-items:center;justify-content:center}
+.art{height:110px;border-radius:10px;display:grid;place-items:center;color:#fff;margin-bottom:8px}
+.hero{background:linear-gradient(135deg,#14264a,#2b5a8a);color:#fff;border-radius:16px;padding:28px 20px;margin:12px 0}
+.hero a{display:inline-block;background:var(--or);color:#fff;padding:10px 18px;border-radius:22px;text-decoration:none;margin:6px 8px 0 0;font-weight:600}
+input,select,textarea,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #80879a;padding:8px 12px;background:var(--card);color:var(--ink)}
+label{display:block;margin-top:10px;font-weight:500}
+input,select,textarea{width:100%}
+button{background:var(--or);color:#fff;border:0;padding:8px 16px;margin:6px 6px 0 0;cursor:pointer;font-weight:600}
+button.sec{background:#14264a}
+header button{margin:0;min-height:38px;padding:6px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:300px}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#a3470822;color:var(--or);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="id">
+    <img id="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23a34708'/%3E%3Ctext x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='bold'%3EPB%3C/text%3E%3C/svg%3E" alt="Logo Desa">
+    <div><b style="font-size:18px">DESA PANTAI BAKTI</b><br><small>Muaragembong · Kab. Bekasi</small></div>
+  </div>
+  <div class="header-btn">
+    <button data-a="menu" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+    <button data-a="tema" id="tema">Mode Malam</button>
+    <span id="adm-chip"></span>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<div class="jalan"><span id="jalan"></span></div>
+<main>
+  <div id="v"></div>
+  <div class="c" style="text-align:center;font-size:14px">© Pemerintah Desa Pantai Bakti · Kecamatan Muaragembong · Kabupaten Bekasi</div>
+</main>
+
+<script>
+// TEMPEL URL Web App Apps Script (berakhir /exec) di antara tanda petik:
+const API_URL = 'https://script.google.com/macros/s/AKfycbz-Eac-qKPFh6uJ6StUHjYZFLEJ78XU2nJHAHpvU8tmj-NxCfRn2E7P-TL2FGdGSacT8Q/exec';
+
+const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let D={s:[],adu:[],usul:[],foto:[],info:''},U=null,ADM_TOKEN='',ADM_DATA=null,msg='';
+try{D=Object.assign(D,JSON.parse(localStorage.getItem('desapantaibakti')||'{}'))}catch(x){}
+const save=()=>{try{localStorage.setItem('desapantaibakti',JSON.stringify(D))}catch(x){}};
+const C=t=>`<div class="c">${t}</div>`,G=a=>`<div class="g">${a.map(C).join('')}</div>`,T=r=>`<table>${r.map(x=>`<tr><td>${x.join('</td><td>')}</td></tr>`).join('')}</table>`;
+const stat=(t,n)=>`${t}<div class="n">${n}</div>`;
+const inp=(id,l,t='text')=>`<label for="${id}">${l}</label><input id="${id}" type="${t}">`;
+const val=i=>($('#'+i)?.value||'').trim();
+const api=(aksi,data)=>fetch(API_URL,{method:'POST',body:JSON.stringify({aksi,data})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.galat);return j.hasil});
+const admApi=(a,d)=>api('admin',[ADM_TOKEN,a,d]);
+
+const PD=[['H. Nurman','Kepala Desa'],['Tarmizi','Sekretaris Desa'],['Fikry Bayhakky','Kaur Keuangan'],['Jaka Adi','Kaur Perencanaan'],['Heri Kapri','Tata Usaha dan Umum'],['Jaenal Abidin','Kasi Pemerintahan'],['Ismail Saleh','Kasi Kesejahteraan'],['Muhamad Soleh','Kasi Pelayanan']];
+const K=[['#3157a4','Musyawarah Desa','Warga menyepakati prioritas pembangunan.'],['#2e8b57','Posyandu Balita','Penimbangan dan imunisasi rutin.'],['#d2691e','Kerja Bakti','Membersihkan saluran air bersama warga.']];
+const kartuK=()=>G(K.map(([c,j,p])=>`<div class="art" style="background:${c}"><b>${j}</b></div><b>${j}</b><p>${p}</p>`));
+
+const P={
+  Beranda:()=>`<div class="hero"><h1>Desa Pantai Bakti, Maju dan Terbuka</h1><p>Layanan informasi desa, pengaduan, dan pengelolaan admin dalam satu website.</p><a href="#Surat">Ajukan Surat</a><a href="#Pengaduan">Pengaduan</a></div>${G([stat('Total Penduduk','4.250'),stat('Kepala Keluarga','1.310'),stat('Surat Diajukan',D.s.length)])}<h2>Kegiatan Terbaru</h2>${kartuK()}`,
+  Profil:()=>`<h1>Profil Desa Pantai Bakti</h1>${G(['<b>Data Umum</b>'+T([['Kecamatan','Muaragembong'],['Kabupaten','Bekasi'],['Tipologi','Persawahan']]),'<b>Perangkat Desa</b>'+T(PD.map(([n,j])=>[j,n]))])}`,
+  Pemerintahan:()=>`<h1>Pemerintahan Desa</h1>${G(PD.map(([n,j])=>`<div class="foto">Foto</div><b>${j}</b><br>${n}`))}`,
+  Kegiatan:()=>`<h1>Kegiatan Desa</h1>${kartuK()}`,
+  Galeri:()=>`<h1>Album Foto</h1>${G((D.foto||[]).map(x=>`<img class="foto" alt="Foto" src="${e(x)}">`).concat(['Musyawarah Desa','Kerja Bakti','Posyandu'].map(t=>`<div class="foto">${t}</div>`)))}`,
+  Surat:()=>!U?`<h1>Surat Online</h1>${C('<b>Masuk Warga</b>'+inp('nik','NIK (16 angka)')+inp('pin','PIN demo: 1234','password')+'<button data-a="warga">Masuk</button>')}`:
+    `<h1>Surat Online</h1>${C('<b>Ajukan Surat</b>'+inp('nm','Nama pemohon')+inp('jn','Jenis surat')+'<button data-a="kirim">Kirim</button>')}${C('<b>Pengajuan Saya</b>'+T([['No','Jenis','Nama'],...D.s.filter(s=>s.nik==U.nik).map(s=>[e(s.no),e(s.jenis),e(s.nama)])])+'<button data-a="out">Keluar</button>')}`,
+  Pengaduan:()=>`<h1>Pengaduan Warga</h1>${C(inp('al','Lokasi')+`<label for="ai">Isi laporan</label><textarea id="ai" rows="3"></textarea><button data-a="adu">Kirim</button>`)}`,
+  'Masuk Admin':()=>ADM_TOKEN ? panelAdmin() : `<h1>Login Admin Desa</h1>${C(inp('adm_pw','Kata sandi admin','password')+'<button data-a="adm_login">Masuk Admin</button><p><small>Terhubung ke Google Sheets melalui API_URL di atas.</small></p>')}`
+};
+
+function panelAdmin(){
+  const d=ADM_DATA||{Berita:[],Galeri:[],Perangkat:[]};
+  const ops='<option value="-1">+ Orang baru</option>'+d.Perangkat.map((x,i)=>`<option value="${i}">${e(x.jab+' '+x.wil+' - '+x.nama)}</option>`).join('');
+  const daftar=['Berita','Galeri'].flatMap(j=>d[j].map(x=>`<div class="c"><b>${e(x.judul)}</b><br><small>${j} · ${e(x.tgl)} · ${x.tampil?'Tayang':'Disembunyikan'}</small><br><button data-a="adm_tampil" data-j="${j}" data-id="${e(x.id)}" data-t="${x.tampil?'':'1'}">${x.tampil?'Sembunyikan':'Tayangkan'}</button></div>`)).join('')||'<p>Belum ada berita/galeri.</p>';
+  return `<h1>Panel Admin Desa</h1>
+  ${C('<h2>Tampilan Website</h2>'+inp('adm_teks','Teks berjalan')+'<button data-a="adm_teks">Simpan teks</button><label>Foto latar header<input id="adm_hf" type="file" accept="image/*"></label><button data-a="adm_hf">Pasang foto</button><button class="sec" data-a="adm_hh">Kembali ke warna asli</button>')}
+  ${C('<h2>Tambah Berita / Galeri</h2><label>Jenis</label><select id="adm_jenis"><option>Berita</option><option>Galeri</option></select>'+inp('adm_judul','Judul')+'<label>Isi</label><textarea id="adm_isi" rows="3"></textarea><label>Foto</label><input id="adm_foto" type="file" accept="image/*"><button data-a="adm_tambah">Tayangkan</button>')}
+  ${C('<h2>Perangkat Desa</h2><label>Pilih data</label><select id="adm_baris">'+ops+'</select><label>Kelompok</label><select id="adm_kel"><option>Kepala Desa</option><option>Perangkat Desa</option><option>Kepala Dusun</option><option>Ketua RW</option><option>Ketua RT</option></select>'+inp('adm_jab','Jabatan')+inp('adm_nama','Nama')+inp('adm_wil','Wilayah')+'<label>Foto</label><input id="adm_fp" type="file" accept="image/*"><button data-a="adm_perangkat">Simpan perangkat</button>')}
+  <h2>Sudah Dibuat</h2>${daftar}
+  <button class="sec" data-a="adm_out">Keluar Admin</button>`;
+}
+
+async function kecil(f){
+  if(!f)return'';
+  const i=await createImageBitmap(f),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');
+  c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.8).split(',')[1];
+}
+
+function gelap(){return D.tema?D.tema=='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function tema(){if(D.tema)document.documentElement.dataset.theme=D.tema;$('#tema').textContent=gelap()?'Mode Siang':'Mode Malam'}
+
+function draw(){
+  const menus=[...Object.keys(P).filter(k=>k!=='Masuk Admin'), ADM_TOKEN?'Panel Admin':'Masuk Admin'];
+  const raw=decodeURIComponent(location.hash.slice(1)).replaceAll('-',' ')||'Beranda';
+  const n=(raw==='Panel Admin'&&ADM_TOKEN)?'Masuk Admin':(P[raw]?raw:'Beranda');
+  $('#nav').innerHTML=menus.map(x=>{
+    const target=x==='Panel Admin'?'Masuk-Admin':x.replaceAll(' ','-');
+    const active=(x==='Panel Admin'&&n==='Masuk Admin')||x===n;
+    return `<a href="#${target}" class="${active?'on':''}">${x}</a>`;
+  }).join('');
+  $('#adm-chip').innerHTML=ADM_TOKEN?'<span class="badge">Admin Aktif</span>':'';
+  $('#v').innerHTML=(msg?`<div class="c" role="status"><b>${e(msg)}</b></div>`:'')+P[n]();msg='';
+  $('#jalan').textContent='Hari ini, '+new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' — '+(D.info||'Selamat datang di website resmi Desa Pantai Bakti.');
+  if(innerWidth<860)$('#nav').classList.remove('buka');
+  $('[data-a=menu]').setAttribute('aria-expanded',$('#nav').classList.contains('buka'));
+  tema();
+}
+
+async function muatKontenPublik(){
+  if(!API_URL)return;
+  try{
+    const k=await api('konten');
+    if(k.header){$('header').style.background=`linear-gradient(rgba(10,20,45,.65),rgba(10,20,45,.65)),url("${k.header.replace('sz=w800','sz=w1600')}") center/cover`}
+    if(k.teks)D.info=k.teks;
+    if(k.berita?.length){
+      const kartu=n=>G(k.berita.slice(0,n).map(x=>(x.foto?`<img class="foto" src="${e(x.foto)}" alt="${e(x.judul)}">`:'')+`<b>${e(x.judul)}</b><p>${e(x.isi)}</p><small>${e(x.tgl)}</small>`));
+      P.Kegiatan=()=>`<h1>Kegiatan Desa</h1>${kartu(50)}`;
+      P.Beranda=()=>`<div class="hero"><h1>Desa Pantai Bakti, Maju dan Terbuka</h1><p>Layanan informasi desa, pengaduan, dan pengelolaan admin dalam satu website.</p><a href="#Surat">Ajukan Surat</a><a href="#Pengaduan">Pengaduan</a></div>${G([stat('Total Penduduk','4.250'),stat('Kepala Keluarga','1.310'),stat('Surat Diajukan',D.s.length)])}<h2>Kegiatan Terbaru</h2>${kartu(3)}`;
+    }
+    if(k.galeri?.length){
+      const g=P.Galeri;
+      P.Galeri=()=>g()+G(k.galeri.map(x=>(x.foto?`<img class="foto" src="${e(x.foto)}" alt="${e(x.judul)}">`:'')+`<p>${e(x.judul)}</p>`));
+    }
+    const d=await api('perangkat');
+    if(d?.length)P.Pemerintahan=()=>`<h1>Pemerintahan Desa</h1>${G(d.map(p=>(p.foto?`<img class="foto" src="${e(p.foto)}" alt="${e(p.nama)}">`:'<div class="foto">Foto</div>')+`<b>${e(p.jab)} ${e(p.wil)}</b><br>${e(p.nama||'[Nama]')}`))}`;
+    draw();
+  }catch(_){}
+}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='menu'){b.setAttribute('aria-expanded',$('#nav').classList.toggle('buka'));return}
+  if(a==='tema'){D.tema=gelap()?'light':'dark';save();tema();return}
+  if(a==='warga'){if(!/^\d{16}$/.test(val('nik'))||val('pin')!=='1234')msg='NIK harus 16 angka dan PIN 1234.';else U={r:'Warga',nik:val('nik')};draw();return}
+  if(a==='out'){U=null;draw();return}
+  if(a==='kirim'){if(!val('nm')||!val('jn'))return;D.s.push({no:'SRT-'+Date.now(),jenis:val('jn'),nama:val('nm'),nik:U.nik});save();msg='Pengajuan tersimpan.';draw();return}
+  if(a==='adu'){if(!val('al')||!val('ai'))return;D.adu.push({lok:val('al'),isi:val('ai')});save();msg='Laporan tersimpan.';draw();return}
+
+  if(!API_URL){msg='Isi API_URL di index.html dulu.';draw();return}
+  b.disabled=true;
+  try{
+    if(a==='adm_login'){
+      ADM_TOKEN=await api('masuk',val('adm_pw'));
+      ADM_DATA=await admApi('daftar');
+      const k=await api('konten');
+      msg='Berhasil masuk sebagai Admin.';
+      draw();
+      if($('#adm_teks'))$('#adm_teks').value=k.teks||'';
+    }else if(a==='adm_out'){
+      ADM_TOKEN='';ADM_DATA=null;msg='Keluar dari mode admin.';draw();
+    }else if(a==='adm_teks'){
+      await admApi('tampilan',{teks:val('adm_teks')});
+      await muatKontenPublik();msg='Teks berjalan disimpan.';draw();
+    }else if(a==='adm_hf'){
+      const f=await kecil($('#adm_hf').files[0]);if(!f)throw new Error('Pilih foto dulu.');
+      await admApi('tampilan',{foto:f});await muatKontenPublik();msg='Foto header dipasang.';draw();
+    }else if(a==='adm_hh'){
+      await admApi('tampilan',{hapusFoto:true});await muatKontenPublik();msg='Header kembali ke warna asli.';draw();
+    }else if(a==='adm_tambah'){
+      await admApi('tambah',{jenis:$('#adm_jenis').value,judul:val('adm_judul'),isi:$('#adm_isi').value,foto:await kecil($('#adm_foto').files[0])});
+      ADM_DATA=await admApi('daftar');await muatKontenPublik();msg='Konten ditayangkan.';draw();
+    }else if(a==='adm_perangkat'){
+      await admApi('perangkat',{baris:Number($('#adm_baris').value),kel:$('#adm_kel').value,jab:val('adm_jab'),nama:val('adm_nama'),wil:val('adm_wil'),foto:await kecil($('#adm_fp').files[0])});
+      ADM_DATA=await admApi('daftar');await muatKontenPublik();msg='Perangkat disimpan.';draw();
+    }else if(a==='adm_tampil'){
+      await admApi('tampil',{jenis:b.dataset.j,id:b.dataset.id,tampil:!!b.dataset.t});
+      ADM_DATA=await admApi('daftar');await muatKontenPublik();msg='Status tayang diperbarui.';draw();
+    }
+  }catch(err){msg=err.message;draw()}
+  finally{b.disabled=false}
+});
+
+addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+draw();
+muatKontenPublik();
+</script>
+</body>
+</html>
