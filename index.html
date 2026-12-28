@@ -112,14 +112,23 @@ const IKON = {
 const ikon = k => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k] || IKON.Beranda}</svg>`;
 
 let D = {
-  s:[], adu:[], usul:[], foto:[], info:'', logo:'', header:'', maps:'',
-  profil:{ kecamatan:'Muaragembong', kabupaten:'Bekasi', tipologi:'Persawahan & Pesisir', deskripsi:'Desa Pantai Bakti di Kecamatan Muaragembong, Kabupaten Bekasi.' },
-  kependudukan:{ total:4250, kk:1310, laki:2160, perempuan:2090, wajib_pilih:3120 },
-  anggaran:[], perpustakaan:[], lembaga:[], lapak:[], pembangunan:[], produk_hukum:[]
+  s: [], adu: [], usul: [], foto: [], info: '', logo: '', header: '', maps: '', tema: '',
+  profil: { kecamatan: 'Muaragembong', kabupaten: 'Bekasi', tipologi: 'Persawahan & Pesisir', deskripsi: 'Desa Pantai Bakti di Kecamatan Muaragembong, Kabupaten Bekasi.' },
+  kependudukan: { total: 4250, kk: 1310, laki: 2160, perempuan: 2090, wajib_pilih: 3120 },
+  anggaran: [], perpustakaan: [], lembaga: [], lapak: [], pembangunan: [], produk_hukum: []
 };
-let U = null, ADM_TOKEN = '', ADM_DATA = null, ADM_TAB = 'tampilan', msg = '';
-try { D = Object.assign(D, JSON.parse(localStorage.getItem('desapantaibakti') || '{}')); } catch (_) {}
-const save = () => { try { localStorage.setItem('desapantaibakti', JSON.stringify(D)); } catch (_) {} };
+let U = null, ADM_TOKEN = '', ADM_DATA = null, ADM_TAB = 'tampilan', msg = '', logoCacheBust = Date.now();
+
+try {
+  const saved = JSON.parse(localStorage.getItem('desapantaibakti_v2') || '{}');
+  if (saved && typeof saved === 'object') {
+    D = Object.assign({}, D, saved, {
+      profil: Object.assign({}, D.profil, saved.profil || {}),
+      kependudukan: Object.assign({}, D.kependudukan, saved.kependudukan || {})
+    });
+  }
+} catch (_) {}
+const save = () => { try { localStorage.setItem('desapantaibakti_v2', JSON.stringify(D)); } catch (_) {} };
 
 const C = t => `<div class="c">${t}</div>`;
 const G = a => `<div class="g">${a.map(C).join('')}</div>`;
@@ -132,7 +141,7 @@ const api = (aksi, data) => fetch(API_URL, {
   method: 'POST',
   body: JSON.stringify({ aksi, data })
 }).then(r => r.json()).then(j => {
-  if (!j.ok) throw new Error(j.galat || 'Permintaan gagal.');
+  if (!j || !j.ok) throw new Error((j && j.galat) || 'Permintaan gagal.');
   return j.hasil;
 });
 const admApi = (a, d) => api('admin', [ADM_TOKEN, a, d]);
@@ -153,7 +162,8 @@ const bar = (l, p) => `<div>${l} (${p}%)</div><div class="bar" style="width:${Ma
 
 const donat = (data, judul) => {
   const total = data.reduce((s, x) => s + x[1], 0) || 1;
-  let deg = 0, seg = [], leg = [];
+  let deg = 0;
+  const seg = [], leg = [];
   for (const [label, v, col] of data) {
     const a = v / total * 360;
     seg.push(`${col} ${deg}deg ${deg + a}deg`);
@@ -186,54 +196,54 @@ const P = {
   'Usulan Warga': () => `<h1>Usulan Pembangunan</h1>${C(inp('uj', 'Judul usulan') + '<button data-a="usul">Kirim</button>')}${C('<b>Daftar Usulan</b>' + T([['Usulan', 'Status'], ...D.usul.map(x => [e(x.judul), 'Menunggu'])]))} `,
   Kependudukan: () => `<h1>Data Kependudukan</h1>${G([stat('Laki-laki', e(D.kependudukan.laki)), stat('Perempuan', e(D.kependudukan.perempuan)), stat('Wajib Pilih', e(D.kependudukan.wajib_pilih))])}${donat([['Laki-laki', Number(D.kependudukan.laki) || 0, '#2b5a8a'], ['Perempuan', Number(D.kependudukan.perempuan) || 0, '#c2593f']], 'Rasio Gender')}`,
   Anggaran: () => {
-    const items = D.anggaran?.length ? D.anggaran : [
+    const items = D.anggaran && D.anggaran.length ? D.anggaran : [
       { uraian: 'Penyelenggaraan Pemerintahan', persen: 32, realisasi: 'Tahap 1', foto: '' },
       { uraian: 'Pembangunan Desa', persen: 45, realisasi: 'Berjalan', foto: '' },
       { uraian: 'Pemberdayaan Masyarakat', persen: 23, realisasi: 'Tahap 1', foto: '' }
     ];
-    return `<h1>APBDes & Realisasi 2026</h1>` + G(items.map(x =>
+    return '<h1>APBDes & Realisasi 2026</h1>' + G(items.map(x =>
       bar(e(x.uraian), x.persen) +
       (x.realisasi ? `<p><small>Realisasi: ${e(x.realisasi)}</small></p>` : '') +
       (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="Realisasi ${e(x.uraian)}">` : '')
     ));
   },
   Perpustakaan: () => {
-    const items = D.perpustakaan?.length ? D.perpustakaan : [
+    const items = D.perpustakaan && D.perpustakaan.length ? D.perpustakaan : [
       { judul: 'Panduan BUMDes', tipe: 'PDF', link: '' },
       { judul: 'Buku Profil Desa', tipe: 'PDF', link: '' },
       { judul: 'Modul Posyandu', tipe: 'PDF', link: '' }
     ];
-    return `<h1>Perpustakaan Desa</h1>` + G(items.map(x => `<b>${e(x.judul)}</b><p>Tipe: ${e(x.tipe)}</p>${x.link ? `<a href="${e(x.link)}" target="_blank" rel="noopener">Buka Dokumen</a>` : ''}`));
+    return '<h1>Perpustakaan Desa</h1>' + G(items.map(x => `<b>${e(x.judul)}</b><p>Tipe: ${e(x.tipe)}</p>${x.link ? `<a href="${e(x.link)}" target="_blank" rel="noopener">Buka Dokumen</a>` : ''}`));
   },
   Lembaga: () => {
-    const items = D.lembaga?.length ? D.lembaga : [
+    const items = D.lembaga && D.lembaga.length ? D.lembaga : [
       { nama: 'BPD', peran: 'Pengawasan & regulasi' },
       { nama: 'PKK', peran: 'Keluarga & kesehatan' },
       { nama: 'Karang Taruna', peran: 'Pemuda & olahraga' }
     ];
-    return `<h1>Lembaga Kemasyarakatan</h1>` + G(items.map(x => `<b>${e(x.nama)}</b><p>${e(x.peran)}</p>`));
+    return '<h1>Lembaga Kemasyarakatan</h1>' + G(items.map(x => `<b>${e(x.nama)}</b><p>${e(x.peran)}</p>`));
   },
   Lapak: () => {
-    const items = D.lapak?.length ? D.lapak : [
+    const items = D.lapak && D.lapak.length ? D.lapak : [
       { nama: 'Beras Lokal', harga: 'Rp 65.000', foto: '' },
       { nama: 'Minyak Goreng', harga: 'Rp 36.000', foto: '' },
       { nama: 'Hasil Tambak', harga: 'Rp 45.000', foto: '' }
     ];
-    return `<h1>Lapak BUMDes</h1>` + G(items.map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.nama)}">` : `<div class="foto">${e(x.nama)}</div>`) + `<b>${e(x.nama)}</b><br>${e(x.harga)}`));
+    return '<h1>Lapak BUMDes</h1>' + G(items.map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.nama)}">` : `<div class="foto">${e(x.nama)}</div>`) + `<b>${e(x.nama)}</b><br>${e(x.harga)}`));
   },
   Pembangunan: () => {
-    const items = D.pembangunan?.length ? D.pembangunan : [
+    const items = D.pembangunan && D.pembangunan.length ? D.pembangunan : [
       { kegiatan: 'Drainase Lingkungan', persen: 85, foto: '' },
       { kegiatan: 'Jalan Usaha Tani', persen: 60, foto: '' }
     ];
-    return `<h1>Pembangunan Desa</h1>` + G(items.map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.kegiatan)}">` : '') + bar(e(x.kegiatan), x.persen)));
+    return '<h1>Pembangunan Desa</h1>' + G(items.map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.kegiatan)}">` : '') + bar(e(x.kegiatan), x.persen)));
   },
   'Produk Hukum': () => {
-    const items = D.produk_hukum?.length ? D.produk_hukum : [
+    const items = D.produk_hukum && D.produk_hukum.length ? D.produk_hukum : [
       { nomor: 'Perdes No. 1/2026', tentang: 'APBDes Tahun Anggaran 2026', link: '' },
       { nomor: 'Perdes No. 2/2026', tentang: 'Penataan Ruang Desa', link: '' }
     ];
-    return `<h1>Produk Hukum</h1>` + C(T(items.map(x => [e(x.nomor), e(x.tentang), x.link ? `<a href="${e(x.link)}" target="_blank" rel="noopener">Unduh</a>` : '-'])));
+    return '<h1>Produk Hukum</h1>' + C(T(items.map(x => [e(x.nomor), e(x.tentang), x.link ? `<a href="${e(x.link)}" target="_blank" rel="noopener">Unduh</a>` : '-'])));
   },
   'IDM dan SDGs': () => `<h1>IDM & SDGs Desa</h1>${G([stat('Skor IDM', '0,762'), stat('Status', 'Maju'), stat('Skor SDGs', '68,4')])}`,
   Peta: () => `<h1>Peta Wilayah Desa Pantai Bakti</h1>${C(`<p>Kecamatan ${e(D.profil.kecamatan)}, Kabupaten ${e(D.profil.kabupaten)}, Jawa Barat.</p><iframe class="peta-frame" src="${e(normalisasiMap(D.maps))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`)}`,
@@ -249,7 +259,7 @@ function hapusBtn(sheet, id) {
 }
 
 function panelAdmin() {
-  const d = ADM_DATA || { Berita:[], Galeri:[], Perangkat:[], Anggaran:[], Perpustakaan:[], Lembaga:[], Lapak:[], Pembangunan:[], ProdukHukum:[], Profil:D.profil, Kependudukan:D.kependudukan, Maps:D.maps };
+  const d = ADM_DATA || { Berita: [], Galeri: [], Perangkat: [], Anggaran: [], Perpustakaan: [], Lembaga: [], Lapak: [], Pembangunan: [], ProdukHukum: [], Profil: D.profil, Kependudukan: D.kependudukan, Maps: D.maps };
   const tabs = [
     ['tampilan', 'Logo & Peta'],
     ['profil', 'Profil & Warga'],
@@ -325,7 +335,7 @@ async function kecil(f) {
   c.width = i.width * k;
   c.height = i.height * k;
   c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .8).split(',')[1];
+  return c.toDataURL('image/jpeg', 0.8).split(',')[1];
 }
 
 function gelap() { return D.tema ? D.tema == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -334,7 +344,7 @@ function tema() { if (D.tema) document.documentElement.dataset.theme = D.tema; $
 function terapkanTampilan() {
   if (D.logo) {
     const u = D.logo.replace('sz=w800', 'sz=w400');
-    $('#logo').src = u + (u.includes('?') ? '&' : '?') + 'v=' + Date.now();
+    $('#logo').src = u + (u.includes('?') ? '&' : '?') + 'v=' + logoCacheBust;
   }
   if (D.header) {
     $('header').style.background = `linear-gradient(rgba(10,20,45,.65),rgba(10,20,45,.65)),url("${D.header.replace('sz=w800', 'sz=w1600')}") center/cover`;
@@ -349,7 +359,13 @@ function draw() {
   const n = P[raw] ? raw : 'Beranda';
   $('#nav').innerHTML = keys.map(x => `<a href="#${x.replaceAll(' ', '-')}" class="${x === n ? 'on' : ''}">${ikon(x)}<span>${x === 'Masuk Admin' && ADM_TOKEN ? 'Panel Admin' : x}</span></a>`).join('');
   $('#adm-chip').innerHTML = ADM_TOKEN ? '<span class="badge">Admin Aktif</span>' : '';
-  $('#v').innerHTML = (msg ? `<div class="c" role="status"><b>${e(msg)}</b></div>` : '') + P[n]();
+  let konten = '';
+  try {
+    konten = P[n]();
+  } catch (err) {
+    konten = C(`<b>Terjadi kesalahan tampilan:</b><br><small>${e(err && err.message ? err.message : err)}</small>`);
+  }
+  $('#v').innerHTML = (msg ? `<div class="c" role="status"><b>${e(msg)}</b></div>` : '') + konten;
   msg = '';
   $('#jalan').textContent = 'Hari ini, ' + new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' — ' + (D.info || 'Selamat datang di website resmi Desa Pantai Bakti.');
   if (innerWidth < 860) $('#nav').classList.remove('buka');
@@ -361,12 +377,12 @@ function draw() {
 async function muatKontenPublik() {
   try {
     const k = await api('konten');
-    if (k.logo) D.logo = k.logo;
+    if (k.logo) { D.logo = k.logo; logoCacheBust = Date.now(); }
     if (k.header !== undefined) D.header = k.header;
     if (k.teks) D.info = k.teks;
     if (k.maps !== undefined) D.maps = k.maps;
-    if (k.profil) D.profil = k.profil;
-    if (k.kependudukan) D.kependudukan = k.kependudukan;
+    if (k.profil) D.profil = Object.assign({}, D.profil, k.profil);
+    if (k.kependudukan) D.kependudukan = Object.assign({}, D.kependudukan, k.kependudukan);
     if (Array.isArray(k.anggaran)) D.anggaran = k.anggaran;
     if (Array.isArray(k.perpustakaan)) D.perpustakaan = k.perpustakaan;
     if (Array.isArray(k.lembaga)) D.lembaga = k.lembaga;
@@ -374,17 +390,17 @@ async function muatKontenPublik() {
     if (Array.isArray(k.pembangunan)) D.pembangunan = k.pembangunan;
     if (Array.isArray(k.produk_hukum)) D.produk_hukum = k.produk_hukum;
     save();
-    if (k.berita?.length) {
+    if (k.berita && k.berita.length) {
       const kartu = n => G(k.berita.slice(0, n).map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.judul)}">` : '') + `<b>${e(x.judul)}</b><p>${e(x.isi)}</p><small>${e(x.tgl)}</small>`));
       P.Kegiatan = () => `<h1>Kegiatan Desa</h1>${kartu(50)}`;
       P.Beranda = () => `<div class="hero"><h1>Desa Pantai Bakti, Maju dan Terbuka</h1><p>${e(D.profil.deskripsi)}</p><a href="#Surat">Ajukan Surat</a><a href="#Pengaduan">Pengaduan</a></div>${G([stat('Total Penduduk', e(D.kependudukan.total)), stat('Kepala Keluarga', e(D.kependudukan.kk)), stat('Surat Diajukan', D.s.length)])}<h2>Kegiatan Terbaru</h2>${kartu(3)}`;
     }
-    if (k.galeri?.length) {
+    if (k.galeri && k.galeri.length) {
       const g = P.Galeri;
       P.Galeri = () => g() + G(k.galeri.map(x => (x.foto ? `<img class="foto" src="${e(x.foto)}" alt="${e(x.judul)}">` : '') + `<p>${e(x.judul)}</p>`));
     }
     const d = await api('perangkat');
-    if (d?.length) {
+    if (d && d.length) {
       P.Pemerintahan = () => `<h1>Pemerintahan Desa</h1>${G(d.map(p => (p.foto ? `<img class="foto" src="${e(p.foto)}" alt="${e(p.nama)}">` : '<div class="foto">Foto</div>') + `<b>${e(p.jab)} ${e(p.wil)}</b><br>${e(p.nama || '[Nama]')}`))}`;
     }
     draw();
@@ -485,4 +501,35 @@ document.addEventListener('click', async ev => {
       await admApi('anggaran', { uraian: val('ang_ur'), persen: val('ang_pct'), realisasi: val('ang_real'), foto: await kecil($('#ang_foto').files[0]) });
       ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Anggaran & foto realisasi disimpan.'; draw();
     } else if (a === 'adm_pembangunan') {
-      await admApi('pembangunan', { kegiatan: val('pbg_keg'),
+      await admApi('pembangunan', { kegiatan: val('pbg_keg'), persen: val('pbg_pct'), foto: await kecil($('#pbg_foto').files[0]) });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Pembangunan disimpan.'; draw();
+    } else if (a === 'adm_lib') {
+      await admApi('perpustakaan', { judul: val('lib_j'), tipe: val('lib_t'), link: val('lib_l') });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Perpustakaan diperbarui.'; draw();
+    } else if (a === 'adm_lmb') {
+      await admApi('lembaga', { nama: val('lmb_n'), peran: val('lmb_p') });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Lembaga diperbarui.'; draw();
+    } else if (a === 'adm_lpk') {
+      await admApi('lapak', { nama: val('lpk_n'), harga: val('lpk_h'), foto: await kecil($('#lpk_f').files[0]) });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Lapak diperbarui.'; draw();
+    } else if (a === 'adm_hkm') {
+      await admApi('produk_hukum', { nomor: val('hkm_n'), tentang: val('hkm_t'), link: val('hkm_l') });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Produk hukum diperbarui.'; draw();
+    } else if (a === 'adm_hapus') {
+      await admApi('hapus', { sheet: b.dataset.sheet, id: b.dataset.id });
+      ADM_DATA = await admApi('daftar'); await muatKontenPublik(); msg = 'Data dihapus.'; draw();
+    }
+  } catch (err) {
+    msg = err.message || 'Gagal terhubung.';
+    draw();
+  } finally {
+    b.disabled = false;
+  }
+});
+
+addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
+draw();
+muatKontenPublik();
+</script>
+</body>
+</html>
